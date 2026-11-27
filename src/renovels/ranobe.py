@@ -70,7 +70,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 	@override
 	def _parse(self):
-		"""Parse title data witchout chapters content."""
+		"""Parse title data without chapters content."""
 
 		data: dict = self.core.parse_main_data()
 
@@ -102,17 +102,17 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		#---> afterword
 		#==========================================================================================#
 		if "послесловие" in header:
-			return ChapterType.Afterword
+			return ChapterType.asfterword
 
 		#---> art
 		#==========================================================================================#
 		if header.startswith("начальные") and "иллюстрации" in header:
-			return ChapterType.Art
+			return ChapterType.art
 
 		#---> epilogue
 		#==========================================================================================#
 		if "эпилог" in header:
-			return ChapterType.Epilogue
+			return ChapterType.epilogue
 
 		#---> extra
 		#==========================================================================================#
@@ -121,22 +121,22 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			header.startswith("бонус") and "истори",
 			header.startswith("экстра"),
 		)):
-			return ChapterType.Extra
+			return ChapterType.extra
 
 		#---> glossary
 		#==========================================================================================#
 		if header.startswith("глоссарий"):
-			return ChapterType.Glossary
+			return ChapterType.glossary
 
 		#---> prologue
 		#==========================================================================================#
 		if "пролог" in header:
-			return ChapterType.Prologue
+			return ChapterType.prologue
 
 		#---> trash
 		#==========================================================================================#
-		if header.startswith("реквизиты") and "переводчик" in header: return ChapterType.Trash
-		if header.startswith("примечани") and "переводчик" in header: return ChapterType.Trash
+		if header.startswith("реквизиты") and "переводчик" in header: return ChapterType.trash
+		if header.startswith("примечани") and "переводчик" in header: return ChapterType.trash
 
 		#---> chapter
 		#==========================================================================================#
