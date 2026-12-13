@@ -1,3 +1,3 @@
-from ..remanga.custom import CustomSettingsModel
+from remanga.settings.custom import CustomSettingsModel
 
 __all__ = ["CustomSettingsModel"]

@@ -8,6 +8,12 @@ class SourceOperator(ParentSourceOperator):
 	"""Source operator."""
 
 	@override
+	def _export_domain(self) -> str:
+		"""Export source domain."""
+
+		return "renovels.org"
+
+	@override
 	def _get_content_type_by_slug(self, slug: str) -> ContentType:
 		"""
 		Get content type by title slug.
@@ -21,8 +27,3 @@ class SourceOperator(ParentSourceOperator):
 
 		return ContentType.Ranobe
 
-	@override
-	def _post_init(self):
-		"""Execute after instance initialization."""
-
-		pass # Remove parent method body.

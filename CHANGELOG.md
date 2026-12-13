@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 For visual categorization of changes emojis are used in accordance with [gitmoji](https://gitmoji.dev).
 
-## [1.3.1]
+## [1.3.1] - 2026-12-13
 
 ### 🎨 Changed
 - Chapter type enumeration naming updated.
+
+### 🔥 Removed
+- Manifest.
 
 ## [1.3.0] - 2026-11-10
 

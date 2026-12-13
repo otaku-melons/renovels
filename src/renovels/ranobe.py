@@ -4,15 +4,14 @@ from bs4 import BeautifulSoup
 from remanga.modules.core import ParserCore
 
 from melon.core.base.formats.base_format.branch import Branch
-from melon.core.base.formats.base_format.chapter import BaseChapter
 from melon.core.base.formats.ranobe.chapter import Chapter
 from melon.core.base.formats.ranobe.enums import ChapterType
 from melon.core.base.parser.presets import BaseRanobeParser
+from melon.core.base.parser.structs import AmendResult
 from melon.core.html.allowed_tags import ALLOWED_TAGS
 
 if TYPE_CHECKING:
 	from bs4 import Tag
-	from remanga.modules.slugger import Slugger
 	from remanga.settings.custom import CustomSettingsModel  # noqa: F401
 
 	from melon.core.base.structs.image import ImageData
@@ -43,14 +42,8 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 		return self.__is_paid_chapters_locked
 
-	@property
-	def slugger(self) -> "Slugger":
-		"""Title slug updater."""
-
-		return self.__core.slugger
-
 	@override
-	def _amend(self, branch: Branch, chapter: BaseChapter) -> str | None:
+	def _amend(self, branch: Branch, chapter: Chapter) -> AmendResult | None:
 		"""
 		Amend chapter content.
 
@@ -59,7 +52,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 			chapter (Any): Chapter
 
 		Returns:
-			str | None: Optional additional message about amending result.
+			AmendResult | None: Amend result or `None` if success (result will be automatically created based on chapter content).
 		"""
 
 		if not isinstance(chapter, Chapter):
@@ -144,7 +137,7 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 
 		return None
 
-	def __get_chapter_elements(self, chapter: Chapter) -> tuple["BaseElement | ImageData", ...]:
+	def __get_chapter_elements(self, chapter: Chapter) -> tuple["BaseElement | ImageData", ...]:  # noqa: C901
 		"""
 		Get chapter elements.
 
@@ -153,23 +146,13 @@ class Parser(BaseRanobeParser["SourceOperator", "CustomSettingsModel"]):
 		"""
 
 		elements: list[BaseElement | ImageData] = []
-
-		if chapter.is_paid and self.is_paid_chapters_locked:
-			self.portals.chapter_skipped(chapter)
-			return ()
-
-		response = self.requestor.get(f"https://{self.manifest.domain}/api/v2/titles/chapters/{chapter.id}/")
+		response = self.requestor.get(f"https://{self.source_operator.domain}/api/v2/titles/chapters/{chapter.id}/")
 		data: dict | None = response.json
 
 		if not response.ok or not data:
 			self.portals.request_error(response, "Unable to request chapter content.")
 
 		if "content" not in data:
-
-			if chapter.is_paid:
-				self._is_paid_chapters_locked = True
-
-			self.portals.chapter_skipped(chapter)
 			return ()
 
 		content: str = data["content"]
